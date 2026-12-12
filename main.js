@@ -259,13 +259,13 @@ function burst(x, y, n = 140, opts = {}) {
   const power = opts.power || 1;
   for (let i = 0; i < n; i++) {
     const a = Math.random() * Math.PI * 2;
-    const sp = (2.5 + Math.random() * 7.5) * power;
-    const kind = Math.random() < .14 ? 'heart' : Math.random() < .5 ? 'spark' : 'confetti';
+    const sp = (2 + Math.random() * 5.5) * power;
+    const kind = Math.random() < .6 ? 'spark' : 'confetti';
     parts.push({
       x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.5 * power,
       g: .12 + Math.random() * .08, drag: .965 + Math.random() * .02,
       life: 1, decay: .007 + Math.random() * .012,
-      size: kind === 'heart' ? 7 + Math.random() * 6 : kind === 'confetti' ? 5 + Math.random() * 5 : 1.6 + Math.random() * 2.2,
+      size: kind === 'confetti' ? 4 + Math.random() * 3 : 1.4 + Math.random() * 1.8,
       color: pick(palette), kind, rot: Math.random() * 6.28, vr: (Math.random() - .5) * .35,
       tw: Math.random() * 6.28,
     });
@@ -288,18 +288,10 @@ function confettiRain(n = 120) {
     parts.push({
       x: Math.random() * innerWidth, y: -20 - Math.random() * innerHeight * .6,
       vx: (Math.random() - .5) * 1.5, vy: 1.5 + Math.random() * 2.5, g: .03, drag: .995,
-      life: 1, decay: .0035 + Math.random() * .003, size: 5 + Math.random() * 6,
-      color: pick(PARTY), kind: Math.random() < .2 ? 'heart' : 'confetti', rot: Math.random() * 6.28, vr: (Math.random() - .5) * .2, tw: Math.random() * 6.28,
+      life: 1, decay: .0035 + Math.random() * .003, size: 4 + Math.random() * 3,
+      color: pick(PARTY), kind: 'confetti', rot: Math.random() * 6.28, vr: (Math.random() - .5) * .2, tw: Math.random() * 6.28,
     });
   }
-}
-
-function heartPath(ctx, s) {
-  ctx.beginPath();
-  ctx.moveTo(0, s * .35);
-  ctx.bezierCurveTo(-s * 1.1, -s * .35, -s * .45, -s * 1.05, 0, -s * .45);
-  ctx.bezierCurveTo(s * .45, -s * 1.05, s * 1.1, -s * .35, 0, s * .35);
-  ctx.closePath();
 }
 
 function fxTick() {
@@ -312,7 +304,7 @@ function fxTick() {
       fx.fillStyle = p.color; fx.globalAlpha = 1;
       fx.beginPath(); fx.arc(p.x, p.y, p.size, 0, 6.28); fx.fill();
       if (p.t % 2 === 0) next.push({ x: p.x, y: p.y, vx: (Math.random() - .5) * .6, vy: 1, g: .02, drag: .96, life: .8, decay: .04, size: 1.6, color: '#ffc2dc', kind: 'spark', tw: 0 });
-      if (p.t >= 38) { burst(p.tx, p.ty, 130, p.opts); continue; }
+      if (p.t >= 38) { burst(p.tx, p.ty, 70, p.opts); continue; }
       next.push(p); continue;
     }
     p.vx *= p.drag; p.vy = p.vy * p.drag + p.g; p.x += p.vx; p.y += p.vy;
@@ -333,8 +325,7 @@ function fxTick() {
       p.rot += p.vr; p.tw += .15;
       fx.save(); fx.translate(p.x, p.y); fx.rotate(p.rot);
       fx.fillStyle = p.color;
-      if (p.kind === 'heart') { heartPath(fx, p.size); fx.fill(); }
-      else { fx.scale(1, Math.abs(Math.cos(p.tw))); fx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2); }
+      fx.scale(1, Math.abs(Math.cos(p.tw))); fx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
       fx.restore();
     }
   }
@@ -347,12 +338,11 @@ function fxTick() {
 function celebrate() {
   const w = innerWidth, h = innerHeight;
   const c = ball3d ? ball3d.screenPos() : { x: w / 2, y: h * .35 };
-  burst(c.x, c.y, 220, { power: 1.3 });
-  const spots = [[.22, .2], [.78, .18], [.5, .12], [.15, .42], [.85, .4], [.35, .3], [.65, .28], [.5, .36]];
-  spots.forEach(([x, y], i) => rocket(w * x + (Math.random() - .5) * 40, h * y + (Math.random() - .5) * 40, 180 + i * 260, { power: .9 + Math.random() * .4 }));
-  setTimeout(() => confettiRain(140), 350);
-  setTimeout(() => { const p = ball3d ? ball3d.screenPos() : c; burst(p.x, p.y, 160, { palette: ['#df8ab0', '#f99dc7', '#f3d6de', '#ffffff'] }); }, 2400);
-  if (navigator.vibrate) navigator.vibrate([30, 60, 30, 60, 80]);
+  burst(c.x, c.y, 110, { power: 1 });
+  const spots = [[.25, .2], [.75, .18], [.5, .1]];
+  spots.forEach(([x, y], i) => rocket(w * x + (Math.random() - .5) * 40, h * y + (Math.random() - .5) * 40, 300 + i * 380, { power: .75 }));
+  setTimeout(() => confettiRain(50), 400);
+  if (navigator.vibrate) navigator.vibrate(30);
 }
 
 /* ─────────────────────────── 흐름 ─────────────────────────── */
@@ -368,7 +358,7 @@ function goStep(n) {
 function onBallTap() {
   ball3d?.bounce(1, 1);
   const c = ball3d ? ball3d.screenPos() : { x: innerWidth / 2, y: innerHeight * .35 };
-  burst(c.x, c.y, step === 0 ? 70 : 40, { palette: ['#ff8a3d', '#ffd27a', '#ffffff', '#df8ab0'], power: .7 });
+  burst(c.x, c.y, step === 0 ? 36 : 20, { palette: ['#ff8a3d', '#ffd27a', '#ffffff', '#df8ab0'], power: .7 });
   if (navigator.vibrate) navigator.vibrate(18);
   if (step === 0) setTimeout(() => { goStep(1); show('cheer'); }, 450);
 }
