@@ -1,0 +1,2 @@
+{ "presets": [["@babel/preset-env", { "targets": "ie >= 11, ios >= 9, android >= 4.4, chrome >= 49, safari >= 9, samsung >= 5", "modules": false }]],
+  "assumptions": { "iterableIsArray": true } }
