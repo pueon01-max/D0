@@ -3,7 +3,7 @@
    - '다크 쇼케이스' 룩: 라이트포머 스튜디오 환경광(envIntensity 1.4, envRot 1.1), ACES 톤매핑, 노출 1.05
    - 뷰어 조명: 소프트 키 라이트 + 차가운 림 라이트
    - 플로팅(sin(t·1.1)·0.04), 드래그 360° 회전, 마우스 패럴랙스 */
-import * as THREE from 'three';
+let THREE = null; // three.js는 저장소 안에 함께 올려 두고(vendor/) 필요할 때 불러옵니다 — 외부 CDN이 막혀도 동작
 
 const $ = (id) => document.getElementById(id);
 const stage = document.querySelector('.stage');
@@ -87,7 +87,9 @@ function contactShadow() { // Matter Lab look.js의 바닥 그림자 방식
 }
 
 let ball3d = null;
-try { ball3d = initBall(); } catch (e) { console.warn('WebGL 사용 불가', e); fallbackBall(); }
+import('./vendor/three.module.min.js?v=4')
+  .then((mod) => { THREE = mod; ball3d = initBall(); })
+  .catch((e) => { console.warn('3D 사용 불가 → 기본 공으로 표시', e); fallbackBall(); });
 
 function initBall() {
   const renderer = new THREE.WebGLRenderer({ canvas: ballCanvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
